@@ -81,23 +81,54 @@ export default function GiftCardsPage() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Live Luxury Card Preview */}
           <div className="space-y-6 lg:col-span-5">
-            <div className="relative flex aspect-[1.6/1] flex-col justify-between overflow-hidden rounded-3xl border border-brand-gold/50 bg-brand-black p-7 text-brand-ivory shadow-2xl">
-              <div className="flex items-center justify-between">
-                <FHLogo variant="dark" />
-                <span className="rounded-full border border-brand-gold/40 px-3 py-1 text-[10px] uppercase tracking-widest text-brand-gold">
-                  {cardType === "digital" ? "E-Gift Card" : "Luxury Box"}
-                </span>
-              </div>
+            {(() => {
+              const selectedIdx = tiers.findIndex((t) => t.amount === Number(amount));
+              const selectedTier = selectedIdx >= 0 ? tiers[selectedIdx] : undefined;
+              const palette = [
+                "from-[#4A2C1D] via-[#6E442D] to-[#2B1810] border-[#D89B74]/50",
+                "from-[#111111] via-[#1E1A16] to-[#2D2418] border-brand-gold/50",
+                "from-[#2B313D] via-[#40495B] to-[#1B1F27] border-slate-300/40",
+                "from-[#0F3126] via-[#194A39] to-[#091F18] border-emerald-300/35",
+                "from-[#45121B] via-[#681D2B] to-[#26080E] border-rose-300/40",
+                "from-[#1C2A44] via-[#283C61] to-[#111A2B] border-sky-300/35",
+              ];
+              const label = (selectedTier?.label || "").toLowerCase();
+              const previewSurface = label.includes("bronze")
+                ? palette[0]
+                : label.includes("silver")
+                  ? palette[2]
+                  : label.includes("emerald")
+                    ? palette[3]
+                    : label.includes("velvet") || label.includes("ruby")
+                      ? palette[4]
+                      : label.includes("royal")
+                        ? palette[5]
+                        : selectedIdx >= 0
+                          ? palette[selectedIdx % palette.length]
+                          : palette[1];
+              return (
+                <div
+                  className={`relative flex aspect-[1.6/1] flex-col justify-between overflow-hidden rounded-3xl border bg-gradient-to-br p-7 text-brand-ivory shadow-2xl transition-all ${previewSurface}`}
+                >
+                  <div className="flex items-center justify-between">
+                    <FHLogo variant="dark" />
+                    <span className="rounded-full border border-brand-gold/40 px-3 py-1 text-[10px] uppercase tracking-widest text-brand-gold">
+                      {selectedTier?.label ||
+                        (cardType === "digital" ? "E-Gift Card" : "Luxury Box")}
+                    </span>
+                  </div>
 
-              <div>
-                <p className="text-xs text-white/60">
-                  {recipientName ? `For ${recipientName}` : "For Someone Special"}
-                </p>
-                <p className="mt-1 font-serif text-3xl font-bold text-brand-gold">
-                  {formatCurrency(amount || 0)}
-                </p>
-              </div>
-            </div>
+                  <div>
+                    <p className="text-xs text-white/65">
+                      {recipientName ? `For ${recipientName}` : "For Someone Special"}
+                    </p>
+                    <p className="mt-1 font-serif text-3xl font-bold text-brand-gold">
+                      {formatCurrency(amount || 0)}
+                    </p>
+                  </div>
+                </div>
+              );
+            })()}
 
             {issuedCode && (
               <div className="rounded-2xl border border-brand-gold bg-white p-5 text-sm">
@@ -123,22 +154,51 @@ export default function GiftCardsPage() {
                   No gift card amounts have been published by the admin yet.
                 </p>
               ) : (
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {tiers.map((tier) => (
-                    <button
-                      key={tier._id}
-                      type="button"
-                      onClick={() => setValue("amount", tier.amount)}
-                      className={`rounded-xl border py-2.5 px-2 text-xs font-semibold transition-colors ${
-                        Number(amount) === tier.amount
-                          ? "border-brand-black bg-brand-black text-brand-ivory"
-                          : "border-brand-black/15 hover:bg-brand-ivory/50"
-                      }`}
-                    >
-                      {formatCurrency(tier.amount)}
-                      {tier.label ? ` · ${tier.label}` : ""}
-                    </button>
-                  ))}
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {tiers.map((tier, idx) => {
+                    const selected = Number(amount) === tier.amount;
+                    const label = (tier.label || "").toLowerCase();
+                    const tierStyles = [
+                      "from-[#4A2C1D] via-[#6E442D] to-[#2B1810] text-[#FFF5EC]",
+                      "from-[#111111] via-[#1E1A16] to-[#2D2418] text-brand-ivory",
+                      "from-[#2B313D] via-[#40495B] to-[#1B1F27] text-slate-50",
+                      "from-[#0F3126] via-[#194A39] to-[#091F18] text-emerald-50",
+                      "from-[#45121B] via-[#681D2B] to-[#26080E] text-rose-50",
+                      "from-[#1C2A44] via-[#283C61] to-[#111A2B] text-sky-50",
+                    ];
+                    const bgClass = label.includes("bronze")
+                      ? tierStyles[0]
+                      : label.includes("gold")
+                        ? tierStyles[1]
+                        : label.includes("silver")
+                          ? tierStyles[2]
+                          : label.includes("emerald")
+                            ? tierStyles[3]
+                            : label.includes("velvet") || label.includes("ruby")
+                              ? tierStyles[4]
+                              : label.includes("royal")
+                                ? tierStyles[5]
+                                : tierStyles[idx % tierStyles.length];
+                    return (
+                      <button
+                        key={tier._id}
+                        type="button"
+                        onClick={() => setValue("amount", tier.amount)}
+                        className={`flex flex-col items-start justify-between rounded-2xl border bg-gradient-to-br p-3.5 text-left transition-all ${bgClass} ${
+                          selected
+                            ? "border-brand-gold ring-2 ring-brand-gold ring-offset-2 shadow-lg"
+                            : "border-white/15 opacity-90 hover:opacity-100"
+                        }`}
+                      >
+                        <span className="rounded-full border border-white/25 bg-white/10 px-2 py-0.5 text-[10px] uppercase tracking-wider">
+                          {tier.label || `Tier ${idx + 1}`}
+                        </span>
+                        <span className="mt-2 font-serif text-lg font-bold text-brand-gold">
+                          {formatCurrency(tier.amount)}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
               {errors.amount && (

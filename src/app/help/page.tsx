@@ -125,29 +125,42 @@ export default function HelpPage() {
         </div>
       </section>
 
-      {/* Edge-to-Edge Full-Width NOVE Dark Folder Frame + Connected White Body (Matches NOVE Screenshot 5) */}
-      <section className="w-full bg-brand-black px-3 pt-4 pb-8 sm:px-6 lg:px-10">
+      {/* Edge-to-Edge Full-Width NOVE Dark Folder Frame + Connected White Body */}
+      <section className="w-full bg-brand-black px-3 pt-5 pb-8 sm:px-6 lg:px-10">
         {/* Folder Tab Strip */}
-        <div className="flex flex-wrap items-end gap-1 px-2">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 px-5 py-3 text-xs font-medium transition-all ${
-                  active
-                    ? "rounded-t-2xl bg-white text-brand-black font-semibold"
-                    : "rounded-t-2xl text-white/70 hover:text-white"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+        <div className="overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="inline-flex min-w-full items-end gap-1.5 px-2">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`relative inline-flex shrink-0 items-center gap-2 rounded-t-2xl px-5 py-3.5 text-xs font-medium transition-all ${
+                    active
+                      ? "bg-white font-semibold text-brand-black shadow-sm"
+                      : "bg-white/[0.04] text-white/70 hover:bg-white/[0.08] hover:text-white"
+                  }`}
+                >
+                  {active ? (
+                    <motion.span
+                      layoutId="help-active-tab-accent"
+                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                      className="absolute inset-x-4 top-0 h-0.5 rounded-full bg-brand-gold"
+                    />
+                  ) : null}
+                  <Icon
+                    className={`h-3.5 w-3.5 ${
+                      active ? "text-brand-gold" : "text-white/60"
+                    }`}
+                  />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Connected White Folder Body */}
