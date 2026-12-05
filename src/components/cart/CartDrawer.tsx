@@ -1,9 +1,10 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import Link from "next/link";
 import { Minus, Plus, X } from "lucide-react";
-import { CART_UPSELL_ITEMS } from "@/constants/editorial";
+import { OCHAKA_IMAGES } from "@/constants/editorial";
+import { useProducts } from "@/hooks";
 import { useCartStore } from "@/store/useCartStore";
 import { formatCurrency } from "@/utils/formatters";
 
@@ -16,6 +17,55 @@ export function CartDrawer() {
     removeItem,
     updateQuantity,
   } = useCartStore();
+
+  const { data: catalogProducts = [] } = useProducts({ sort: "popular" });
+
+  const suggestedProducts = useMemo(() => {
+    const inBagIds = new Set(items.map((i) => i.id));
+    const available = catalogProducts.filter(
+      (p) =>
+        !inBagIds.has(p._id) &&
+        (p.quantity > 0 || p.availabilityStatus === "pre_order"),
+    );
+
+    if (items.length === 0) {
+      return [...available]
+        .sort((a, b) => (b.sold || 0) - (a.sold || 0))
+        .slice(0, 2);
+    }
+
+    const bagSubtitles = new Set(
+      items.map((i) => (i.subtitle || "").toLowerCase()).filter(Boolean),
+    );
+    const bagProductTypes = new Set(
+      catalogProducts
+        .filter((p) => inBagIds.has(p._id))
+        .flatMap((p) => [p.productType, p.collectionName, p.material])
+        .map((v) => (v || "").toLowerCase())
+        .filter(Boolean),
+    );
+
+    return [...available]
+      .sort((a, b) => {
+        const aRelated =
+          bagProductTypes.has((a.productType || "").toLowerCase()) ||
+          bagProductTypes.has((a.collectionName || "").toLowerCase()) ||
+          bagProductTypes.has((a.material || "").toLowerCase()) ||
+          bagSubtitles.has((a.material || a.productType || "").toLowerCase())
+            ? 1
+            : 0;
+        const bRelated =
+          bagProductTypes.has((b.productType || "").toLowerCase()) ||
+          bagProductTypes.has((b.collectionName || "").toLowerCase()) ||
+          bagProductTypes.has((b.material || "").toLowerCase()) ||
+          bagSubtitles.has((b.material || b.productType || "").toLowerCase())
+            ? 1
+            : 0;
+        if (bRelated !== aRelated) return bRelated - aRelated;
+        return (b.sold || 0) - (a.sold || 0);
+      })
+      .slice(0, 2);
+  }, [catalogProducts, items]);
 
   if (!isOpen) return null;
 
@@ -122,48 +172,58 @@ export function CartDrawer() {
             ))
           )}
 
-          {/* Quick Upsells ("or add") */}
-          <div className="pt-2">
-            <div className="mb-2.5 flex items-center gap-3 text-[11px] text-white/45">
-              <div className="h-px flex-1 bg-white/10" />
-              <span>or add</span>
-              <div className="h-px flex-1 bg-white/10" />
+          {/* Dynamic Product Suggestions ("or add") */}
+          {suggestedProducts.length > 0 && (
+            <div className="pt-2">
+              <div className="mb-2.5 flex items-center gap-3 text-[11px] text-white/45">
+                <div className="h-px flex-1 bg-white/10" />
+                <span>{items.length === 0 ? "top pieces" : "you may also like"}</span>
+                <div className="h-px flex-1 bg-white/10" />
+              </div>
+              <div className="grid grid-cols-2 gap-2.5">
+                {suggestedProducts.map((prod, idx) => {
+                  const thumb =
+                    prod.attachments?.[0] ||
+                    OCHAKA_IMAGES.products[idx % OCHAKA_IMAGES.products.length] ||
+                    "";
+                  return (
+                    <button
+                      key={prod._id}
+                      type="button"
+                      onClick={() =>
+                        addItem({
+                          id: prod._id,
+                          productName: prod.productName,
+                          subtitle: prod.material || prod.productType,
+                          price: prod.price,
+                          quantity: 1,
+                          image: thumb,
+                          color: prod.color?.[0],
+                          size: prod.size?.[0],
+                        })
+                      }
+                      className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 p-2 text-left hover:bg-white/10 transition-colors"
+                    >
+                      <img
+                        src={thumb}
+                        alt={prod.productName}
+                        className="h-9 w-9 shrink-0 rounded-lg object-cover object-top"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[11px] font-medium text-white">
+                          {prod.productName}
+                        </p>
+                        <p className="text-[10px] text-brand-gold">
+                          {formatCurrency(prod.price)}
+                        </p>
+                      </div>
+                      <Plus className="h-3.5 w-3.5 shrink-0 text-white/60" />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              {CART_UPSELL_ITEMS.map((up) => (
-                <button
-                  key={up.id}
-                  type="button"
-                  onClick={() =>
-                    addItem({
-                      id: up.id,
-                      productName: up.productName,
-                      subtitle: up.subtitle,
-                      price: up.price,
-                      quantity: 1,
-                      image: up.image,
-                    })
-                  }
-                  className="flex items-center gap-2 rounded-2xl border border-white/10 bg-white/5 p-2 text-left hover:bg-white/10 transition-colors"
-                >
-                  <img
-                    src={up.image}
-                    alt={up.productName}
-                    className="h-9 w-9 shrink-0 rounded-lg object-cover"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[11px] font-medium text-white">
-                      {up.productName}
-                    </p>
-                    <p className="text-[10px] text-brand-gold">
-                      {formatCurrency(up.price)}
-                    </p>
-                  </div>
-                  <Plus className="h-3.5 w-3.5 shrink-0 text-white/60" />
-                </button>
-              ))}
-            </div>
-          </div>
+          )}
         </div>
 
         {/* Footer */}

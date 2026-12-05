@@ -16,6 +16,7 @@ vi.mock("@/hooks", () => ({
   useTrackOrder: () => ({ data: undefined, isLoading: false, isError: false }),
   useLoggedInUser: () => ({ data: null }),
   useSubscribeNewsletter: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useProducts: () => ({ data: [] }),
 }));
 
 describe("HelpPage Integration", () => {
@@ -23,7 +24,7 @@ describe("HelpPage Integration", () => {
     render(<HelpPage />);
     expect(screen.getByText(/Shipping, exchanges/i)).toBeInTheDocument();
     expect(screen.getByText("Common questions")).toBeInTheDocument();
-    expect(screen.getByText("How long does Lagos delivery take?")).toBeInTheDocument();
+    expect(screen.getByText("Which collection should I choose?")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Track Order/i }));
     await waitFor(() => {

@@ -53,9 +53,10 @@ export const useLoginUser = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (payload: LoginPayload) => authRequests.login(payload),
-    onSuccess: (res) => {
+    onSuccess: async (res) => {
       if (res.data) setAuthToken(res.data);
-      qc.invalidateQueries({ queryKey: AUTH_KEY });
+      await qc.invalidateQueries({ queryKey: AUTH_KEY });
+      await qc.refetchQueries({ queryKey: AUTH_KEY });
       toast.success("Welcome back to Fashion Hubsession!");
     },
   });
@@ -253,6 +254,17 @@ export const useMyNotifications = () =>
     queryKey: ["fh-notifications"],
     queryFn: async () => (await storeRequests.getMyNotifications()).data,
   });
+
+export const useMarkAllNotificationsRead = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => storeRequests.markAllNotificationsRead(),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["fh-notifications"] });
+      toast.success("All alerts marked as read");
+    },
+  });
+};
 
 // Editorial Blog
 export const useBlogs = (category?: string) =>

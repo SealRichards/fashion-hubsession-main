@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { OCHAKA_IMAGES } from "@/constants/editorial";
-import { useFaqs } from "@/hooks";
 
 type QuestionCard = {
   id: string;
@@ -60,18 +59,7 @@ const DEFAULT_CARDS: QuestionCard[] = [
 ];
 
 export function CommonQuestionsSection() {
-  const { data: faqs = [] } = useFaqs();
-
-  const cards: QuestionCard[] = DEFAULT_CARDS.map((card, index) => {
-    const apiFaq = faqs[index];
-    if (!apiFaq) return card;
-    return {
-      ...card,
-      id: apiFaq._id,
-      question: apiFaq.question,
-      answer: apiFaq.answer,
-    };
-  });
+  const cards = DEFAULT_CARDS;
 
   const topRow = cards.slice(0, 3);
   const bottomRow = cards.slice(3, 5);
