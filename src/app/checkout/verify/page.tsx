@@ -5,23 +5,35 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { StorefrontLayout } from "@/layouts/StorefrontLayout";
 import { Button } from "@/components/ui/button";
-import { orderRequests } from "@/lib/requests";
+import { orderRequests, storeRequests } from "@/lib/requests";
 
 function VerifyContent() {
   const params = useSearchParams();
   const reference = params.get("reference") || params.get("trxref") || "";
+  const verifyType = params.get("type") || "order";
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
+  const [giftCardCode, setGiftCardCode] = useState<string | null>(null);
 
   useEffect(() => {
     if (!reference) {
       setStatus("error");
       return;
     }
+    if (verifyType === "gift-card") {
+      storeRequests
+        .verifyGiftCardPayment(reference)
+        .then((res) => {
+          setGiftCardCode(res.data.code);
+          setStatus("success");
+        })
+        .catch(() => setStatus("error"));
+      return;
+    }
     orderRequests
       .verifyPaystack(reference)
       .then(() => setStatus("success"))
       .catch(() => setStatus("error"));
-  }, [reference]);
+  }, [reference, verifyType]);
 
   return (
     <div className="mx-auto max-w-lg px-4 py-20 text-center space-y-4">
@@ -30,12 +42,18 @@ function VerifyContent() {
       )}
       {status === "success" && (
         <>
-          <h1 className="font-serif text-3xl font-bold">Payment Confirmed!</h1>
+          <h1 className="font-serif text-3xl font-bold">
+            {verifyType === "gift-card" ? "Gift Card Activated!" : "Payment Confirmed!"}
+          </h1>
           <p className="text-sm text-brand-taupe">
-            Thank you for shopping with Fashion Hubsession. Our artisans are preparing your order.
+            {verifyType === "gift-card"
+              ? `Your Fashion Hubsession Gift Card${giftCardCode ? ` (${giftCardCode})` : ""} is now active and ready to shop with.`
+              : "Thank you for shopping with Fashion Hubsession. Our artisans are preparing your order."}
           </p>
           <Button asChild>
-            <Link href="/account">View My Orders</Link>
+            <Link href="/account">
+              {verifyType === "gift-card" ? "View Gift Cards in Account" : "View My Orders"}
+            </Link>
           </Button>
         </>
       )}

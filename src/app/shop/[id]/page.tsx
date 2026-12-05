@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useParams } from "next/navigation";
 import { Heart, MessageCircle, ShoppingBag, Star } from "lucide-react";
 import { StorefrontLayout } from "@/layouts/StorefrontLayout";
+import { ProductDetailSkeleton } from "@/components/Skeletons";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { BRAND_INFO, CURATED_SHOWCASE_IMAGES } from "@/constants/editorial";
@@ -35,9 +36,7 @@ export default function ProductDetailPage() {
   if (isLoading) {
     return (
       <StorefrontLayout>
-        <div className="mx-auto max-w-6xl px-4 py-16">
-          <div className="h-96 animate-pulse rounded-3xl bg-white/60" />
-        </div>
+        <ProductDetailSkeleton />
       </StorefrontLayout>
     );
   }
@@ -73,7 +72,7 @@ export default function ProductDetailPage() {
               <img
                 src={images[selectedImg] || images[0]}
                 alt={product.productName}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover object-top"
               />
             </div>
             {images.length > 1 && (
@@ -156,11 +155,37 @@ export default function ProductDetailPage() {
               </div>
             )}
 
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide ${
+                  product.availabilityStatus === "pre_order"
+                    ? "bg-amber-100 text-amber-900"
+                    : "bg-emerald-100 text-emerald-900"
+                }`}
+              >
+                {product.availabilityStatus === "pre_order"
+                  ? "Pre-Order Only"
+                  : "Available in Store"}
+              </span>
+              {product.quantity <= 0 ? (
+                <span className="rounded-full bg-red-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-red-800">
+                  Out of Stock
+                </span>
+              ) : product.quantity < 5 ? (
+                <span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-orange-800">
+                  Only {product.quantity} left in stock
+                </span>
+              ) : null}
+            </div>
+
             <div className="flex flex-wrap gap-3 pt-2">
               <Button
                 type="button"
                 size="lg"
                 className="flex-1 gap-2"
+                disabled={
+                  product.quantity <= 0 && product.availabilityStatus !== "pre_order"
+                }
                 onClick={() =>
                   addItem({
                     id: product._id,
@@ -175,7 +200,11 @@ export default function ProductDetailPage() {
                 }
               >
                 <ShoppingBag className="h-4 w-4 text-brand-gold" />
-                Add to Bag
+                {product.quantity <= 0 && product.availabilityStatus !== "pre_order"
+                  ? "Sold Out"
+                  : product.availabilityStatus === "pre_order"
+                    ? "Pre-Order Piece"
+                    : "Add to Bag"}
               </Button>
 
               {user && (

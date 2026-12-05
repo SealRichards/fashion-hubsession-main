@@ -22,13 +22,21 @@ export type OrderItem = {
 export type Order = MongoEntity & {
   products: OrderItem[];
   orderChannel: "online" | "whatsapp";
-  paymentMethod: "paystack" | "whatsapp" | "bank_transfer" | "manual";
+  paymentMethod:
+    | "paystack"
+    | "whatsapp"
+    | "bank_transfer"
+    | "manual"
+    | "gift_card"
+    | "gift_card_and_paystack";
   paymentStatus: "pending" | "completed" | "failed" | "refunded";
   currency: string;
   subtotal: number;
   deliveryFee: number;
   discountCode: string;
   discountAmount: number;
+  giftCardCode?: string;
+  giftCardAmount?: number;
   amount: number;
   paidAmount: number;
   customerName: string;
@@ -84,6 +92,7 @@ export type CreateOrderPayload = {
   postalCode?: string;
   additionalInfo?: string;
   discountCode?: string;
+  giftCardCode?: string;
   paymentMethod: "paystack" | "whatsapp";
   orderChannel: "online" | "whatsapp";
   callbackUrl?: string;

@@ -3,8 +3,11 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { Copy, LogOut } from "lucide-react";
+import { toast } from "sonner";
 import { StorefrontLayout } from "@/layouts/StorefrontLayout";
+import { FHLogo } from "@/components/brand/FHLogo";
+import { AccountPageSkeleton } from "@/components/Skeletons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,21 +17,36 @@ import {
   useChangePassword,
   useLoggedInUser,
   useLogoutUser,
+  useMyGiftCards,
   useMyNotifications,
   useMyOrders,
+  useMyTransactions,
   useUpdateProfile,
   useWishlist,
 } from "@/hooks";
 import { formatCurrency, formatDate, formatShortId } from "@/utils/formatters";
 
-type AccountTab = "overview" | "orders" | "wishlist" | "profile" | "security" | "notifications";
+type AccountTab =
+  | "overview"
+  | "orders"
+  | "transactions"
+  | "gift_cards"
+  | "wishlist"
+  | "profile"
+  | "security"
+  | "notifications";
 
 export default function AccountDashboardPage() {
   const router = useRouter();
   const { data: user, isLoading } = useLoggedInUser();
   const { data: orders = [] } = useMyOrders();
+  const { data: transactions = [] } = useMyTransactions();
+  const { data: giftCards = [] } = useMyGiftCards();
   const { data: wishlist } = useWishlist();
   const { data: notifications = [] } = useMyNotifications();
+  const activeGiftCardBalance = giftCards
+    .filter((c) => c.status === "active" && c.balance > 0)
+    .reduce((sum, c) => sum + c.balance, 0);
   const updateProfile = useUpdateProfile();
   const changePassword = useChangePassword();
   const logout = useLogoutUser();
@@ -58,7 +76,7 @@ export default function AccountDashboardPage() {
   if (isLoading || !user) {
     return (
       <StorefrontLayout>
-        <div className="py-24 text-center text-sm text-brand-taupe">Loading your account...</div>
+        <AccountPageSkeleton />
       </StorefrontLayout>
     );
   }
@@ -105,6 +123,8 @@ export default function AccountDashboardPage() {
               [
                 ["overview", "Overview"],
                 ["orders", `Orders (${orders.length})`],
+                ["transactions", `Transactions (${transactions.length})`],
+                ["gift_cards", `Gift Cards (${giftCards.length})`],
                 ["wishlist", `Wishlist (${wishlist?.products?.length ?? 0})`],
                 ["profile", "Profile"],
                 ["security", "Security"],
@@ -128,11 +148,17 @@ export default function AccountDashboardPage() {
 
           <div className="p-6 sm:p-8">
             {tab === "overview" && (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
                   <p className="text-xs text-white/60">Total Orders</p>
                   <p className="mt-2 font-serif text-3xl font-bold text-brand-gold">
                     {orders.length}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
+                  <p className="text-xs text-white/60">Gift Card Balance</p>
+                  <p className="mt-2 font-serif text-3xl font-bold text-brand-gold">
+                    {formatCurrency(activeGiftCardBalance)}
                   </p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-5">
@@ -147,6 +173,130 @@ export default function AccountDashboardPage() {
                     {notifications.filter((n) => !n.read).length}
                   </p>
                 </div>
+              </div>
+            )}
+
+            {tab === "transactions" && (
+              <div className="space-y-3">
+                {transactions.length === 0 ? (
+                  <p className="text-sm text-white/70">No transactions recorded yet.</p>
+                ) : (
+                  transactions.map((tx) => (
+                    <div
+                      key={`${tx.kind}-${tx._id}`}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 text-xs"
+                    >
+                      <div>
+                        <p className="font-bold text-sm">{tx.description}</p>
+                        <p className="text-white/65">
+                          {formatDate(tx.createdAt)} · {tx.paymentMethod.replace(/_/g, " ")} · Ref: {tx.reference}
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-brand-gold">
+                          {formatCurrency(tx.amount + tx.giftCardAmount, tx.currency)}
+                        </p>
+                        <p className="uppercase tracking-wider text-[10px] text-white/70">
+                          {tx.paymentStatus}
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
+            {tab === "gift_cards" && (
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand-gold/30 bg-white/5 p-4">
+                  <div>
+                    <p className="text-xs text-white/65">Available Gift Card Credit</p>
+                    <p className="font-serif text-2xl font-bold text-brand-gold">
+                      {formatCurrency(activeGiftCardBalance)}
+                    </p>
+                  </div>
+                  <Button asChild size="sm" variant="gold">
+                    <Link href="/gift-cards">Send a Gift Card</Link>
+                  </Button>
+                </div>
+                {giftCards.length === 0 ? (
+                  <div className="space-y-4">
+                    <div className="relative flex max-w-md aspect-[1.6/1] flex-col justify-between overflow-hidden rounded-3xl border border-brand-gold/40 bg-brand-black p-6 text-brand-ivory shadow-xl opacity-85">
+                      <div className="flex items-center justify-between">
+                        <FHLogo variant="dark" />
+                        <span className="rounded-full border border-brand-gold/40 px-3 py-1 text-[10px] uppercase tracking-widest text-brand-gold">
+                          E-Gift Card
+                        </span>
+                      </div>
+                      <div className="space-y-1">
+                        <p className="text-xs text-white/60">
+                          {user.firstName} {user.lastName}
+                        </p>
+                        <p className="font-serif text-3xl font-bold text-brand-gold">
+                          {formatCurrency(0)}
+                        </p>
+                        <p className="font-mono text-xs tracking-widest text-white/50">
+                          FH-GIFT-XXXX-XXXX
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-sm text-white/70">
+                      No gift cards sent or received yet.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                    {giftCards.map((card) => (
+                      <div
+                        key={card._id}
+                        className="relative flex flex-col justify-between gap-5 overflow-hidden rounded-3xl border border-brand-gold/50 bg-brand-black p-6 text-brand-ivory shadow-xl"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <FHLogo variant="dark" />
+                          <span className="rounded-full border border-brand-gold/40 px-3 py-1 text-[10px] uppercase tracking-widest text-brand-gold">
+                            {card.cardType === "digital" ? "E-Gift Card" : "Luxury Box"} · {card.status}
+                          </span>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <p className="text-xs text-white/70">
+                            {card.recipientName || `${user.firstName} ${user.lastName}`}
+                          </p>
+                          <div className="flex items-baseline gap-2">
+                            <p className="font-serif text-3xl font-bold text-brand-gold">
+                              {formatCurrency(card.balance, card.currency)}
+                            </p>
+                            <span className="text-xs text-white/55">
+                              of {formatCurrency(card.amount, card.currency)}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between border-t border-white/10 pt-3 text-xs">
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono font-bold tracking-wider text-brand-gold">
+                              {card.code}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard.writeText(card.code);
+                                toast.success("Gift card code copied");
+                              }}
+                              className="rounded p-1 hover:bg-white/10"
+                              title="Copy code"
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                          <span className="text-[11px] text-white/60">
+                            From {card.senderName}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 

@@ -25,6 +25,8 @@ export default function CheckoutPage() {
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [discountPct, setDiscountPct] = useState(0);
   const [appliedCode, setAppliedCode] = useState("");
+  const [giftCardBalance, setGiftCardBalance] = useState(0);
+  const [appliedGiftCardCode, setAppliedGiftCardCode] = useState("");
   const [completedWhatsappUrl, setCompletedWhatsappUrl] = useState<string | null>(null);
 
   const {
@@ -54,6 +56,7 @@ export default function CheckoutPage() {
   const country = watch("country");
   const state = watch("state");
   const discountInput = watch("discountCode");
+  const giftCardInput = watch("giftCardCode");
 
   useEffect(() => {
     const zone = zones.find(
@@ -71,7 +74,9 @@ export default function CheckoutPage() {
 
   const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
   const discountAmount = Math.round((subtotal * discountPct) / 100);
-  const total = Math.max(0, subtotal - discountAmount + deliveryFee);
+  const totalBeforeGiftCard = Math.max(0, subtotal - discountAmount + deliveryFee);
+  const giftCardCredit = Math.min(giftCardBalance, totalBeforeGiftCard);
+  const total = Math.max(0, totalBeforeGiftCard - giftCardCredit);
 
   const applyPromo = async () => {
     if (!discountInput?.trim()) return;
@@ -83,6 +88,21 @@ export default function CheckoutPage() {
     } catch {
       setDiscountPct(0);
       setAppliedCode("");
+    }
+  };
+
+  const applyGiftCard = async () => {
+    if (!giftCardInput?.trim()) return;
+    try {
+      const res = await storeRequests.validateGiftCard(giftCardInput.trim());
+      setGiftCardBalance(res.data.balance);
+      setAppliedGiftCardCode(res.data.code);
+      toast.success(
+        `Gift card ${res.data.code} applied (${formatCurrency(res.data.balance)} available)!`,
+      );
+    } catch {
+      setGiftCardBalance(0);
+      setAppliedGiftCardCode("");
     }
   };
 
@@ -107,6 +127,7 @@ export default function CheckoutPage() {
       country: values.country,
       additionalInfo: values.additionalInfo,
       discountCode: appliedCode || values.discountCode,
+      giftCardCode: appliedGiftCardCode || values.giftCardCode,
       paymentMethod: values.paymentMethod,
       orderChannel: values.paymentMethod === "whatsapp" ? "whatsapp" : "online",
       callbackUrl:
@@ -116,6 +137,12 @@ export default function CheckoutPage() {
     });
 
     clearCart();
+
+    if (res.data.payment?.provider === "gift_card") {
+      toast.success("Order paid in full with your Fashion Hubsession Gift Card!");
+      window.location.href = "/account";
+      return;
+    }
 
     if (res.data.payment?.authorizationUrl) {
       window.location.href = res.data.payment.authorizationUrl;
@@ -275,6 +302,17 @@ export default function CheckoutPage() {
                 </Button>
               </div>
 
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Gift card code (FH-GIFT-...)"
+                  className="bg-white text-brand-black"
+                  {...register("giftCardCode")}
+                />
+                <Button type="button" variant="ivory" onClick={applyGiftCard}>
+                  Redeem
+                </Button>
+              </div>
+
               <div className="space-y-2 text-xs text-white/75">
                 <div className="flex justify-between">
                   <span>Subtotal</span>
@@ -284,6 +322,12 @@ export default function CheckoutPage() {
                   <div className="flex justify-between text-brand-gold">
                     <span>Discount ({appliedCode})</span>
                     <span>-{formatCurrency(discountAmount)}</span>
+                  </div>
+                )}
+                {giftCardCredit > 0 && (
+                  <div className="flex justify-between text-emerald-300">
+                    <span>Gift Card ({appliedGiftCardCode})</span>
+                    <span>-{formatCurrency(giftCardCredit)}</span>
                   </div>
                 )}
                 <div className="flex justify-between">

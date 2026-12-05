@@ -44,9 +44,9 @@ export default function OurStoryPage() {
     offset: ["start end", "end start"],
   });
 
-  // Expands from a wide 92% rounded box to 100% edge-to-edge full width, then contracts gently back to 94%
-  const bannerWidth = useTransform(scrollYProgress, [0, 0.42, 0.65, 1], ["92%", "100%", "100%", "94%"]);
-  const bannerRadius = useTransform(scrollYProgress, [0, 0.42, 0.65, 1], [24, 0, 0, 24]);
+  // Full-bleed (100% width, 0 radius) at the top, contracting smoothly to a framed 84% box as you scroll down
+  const bannerWidth = useTransform(scrollYProgress, [0, 0.35, 0.85, 1], ["100%", "100%", "84%", "84%"]);
+  const bannerRadius = useTransform(scrollYProgress, [0, 0.35, 0.85, 1], [0, 0, 28, 28]);
 
   const currentMilestone = MILESTONES[activeMilestone] ?? MILESTONES[0]!;
 
@@ -98,7 +98,7 @@ export default function OurStoryPage() {
           <img
             src={OCHAKA_IMAGES.heroSlides[0]}
             alt="Fashion Hubsession Atelier Showcase"
-            className="h-[52vh] w-full object-cover sm:h-[68vh] lg:h-[78vh]"
+            className="h-[52vh] w-full object-cover object-top sm:h-[68vh] lg:h-[78vh]"
           />
         </motion.div>
       </section>

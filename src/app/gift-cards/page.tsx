@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Gift, ShoppingBag } from "lucide-react";
+import { Gift } from "lucide-react";
 import { StorefrontLayout } from "@/layouts/StorefrontLayout";
 import { FHLogo } from "@/components/brand/FHLogo";
 import { Button } from "@/components/ui/button";
@@ -12,15 +12,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { CustomSelect } from "@/components/ui/custom-select";
 import { CustomDatePicker } from "@/components/ui/custom-date-picker";
-import { CURATED_SHOWCASE_IMAGES, GIFT_CARD_AMOUNTS } from "@/constants/editorial";
-import { usePurchaseGiftCard } from "@/hooks";
-import { useCartStore } from "@/store/useCartStore";
+import { useGiftCardTiers, usePurchaseGiftCard } from "@/hooks";
 import { formatCurrency } from "@/utils/formatters";
 import { giftCardSchema, type GiftCardFormValues } from "@/validations/store";
 
 export default function GiftCardsPage() {
   const purchaseGiftCard = usePurchaseGiftCard();
-  const { addItem } = useCartStore();
+  const { data: tiers = [], isLoading: tiersLoading } = useGiftCardTiers();
   const [issuedCode, setIssuedCode] = useState<string | null>(null);
 
   const {
@@ -32,19 +30,33 @@ export default function GiftCardsPage() {
   } = useForm<GiftCardFormValues>({
     resolver: zodResolver(giftCardSchema),
     defaultValues: {
-      amount: 50000,
+      amount: 0,
       cardType: "digital",
       paymentMethod: "paystack",
       message: "Wishing you timeless style and elegance.",
     },
   });
 
+  useEffect(() => {
+    const firstTier = tiers[0];
+    if (firstTier && !watch("amount")) {
+      setValue("amount", firstTier.amount);
+    }
+  }, [tiers, setValue, watch]);
+
   const amount = watch("amount");
   const cardType = watch("cardType");
   const recipientName = watch("recipientName");
 
   const onSubmit = async (values: GiftCardFormValues) => {
-    const res = await purchaseGiftCard.mutateAsync(values);
+    const res = await purchaseGiftCard.mutateAsync({
+      ...values,
+      paymentMethod: "paystack",
+      callbackUrl:
+        typeof window !== "undefined"
+          ? `${window.location.origin}/checkout/verify?type=gift-card`
+          : undefined,
+    });
     setIssuedCode(res.data.giftCard.code);
     if (res.data.payment?.authorizationUrl) {
       window.location.href = res.data.payment.authorizationUrl;
@@ -104,23 +116,31 @@ export default function GiftCardsPage() {
           >
             <div className="space-y-2">
               <Label>Select Amount (NGN)</Label>
-              <div className="grid grid-cols-3 gap-2">
-                {GIFT_CARD_AMOUNTS.map((val) => (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => setValue("amount", val)}
-                    className={`rounded-xl border py-2.5 text-xs font-semibold transition-colors ${
-                      Number(amount) === val
-                        ? "border-brand-black bg-brand-black text-brand-ivory"
-                        : "border-brand-black/15 hover:bg-brand-ivory/50"
-                    }`}
-                  >
-                    {formatCurrency(val)}
-                  </button>
-                ))}
-              </div>
-              <Input type="number" min={1000} {...register("amount")} />
+              {tiersLoading ? (
+                <p className="text-xs text-brand-taupe">Loading available gift card amounts...</p>
+              ) : tiers.length === 0 ? (
+                <p className="rounded-xl border border-amber-300/60 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+                  No gift card amounts have been published by the admin yet.
+                </p>
+              ) : (
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {tiers.map((tier) => (
+                    <button
+                      key={tier._id}
+                      type="button"
+                      onClick={() => setValue("amount", tier.amount)}
+                      className={`rounded-xl border py-2.5 px-2 text-xs font-semibold transition-colors ${
+                        Number(amount) === tier.amount
+                          ? "border-brand-black bg-brand-black text-brand-ivory"
+                          : "border-brand-black/15 hover:bg-brand-ivory/50"
+                      }`}
+                    >
+                      {formatCurrency(tier.amount)}
+                      {tier.label ? ` · ${tier.label}` : ""}
+                    </button>
+                  ))}
+                </div>
+              )}
               {errors.amount && (
                 <p className="text-xs text-destructive">{errors.amount.message}</p>
               )}
@@ -181,48 +201,33 @@ export default function GiftCardsPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Payment Method</Label>
+              <Label>Payment & Activation Method</Label>
               <CustomSelect
-                value={watch("paymentMethod") || "paystack"}
-                onValueChange={(val) =>
-                  setValue("paymentMethod", val as "paystack" | "whatsapp")
-                }
+                value="paystack"
+                onValueChange={() => setValue("paymentMethod", "paystack")}
                 options={[
-                  { value: "paystack", label: "Pay Online with Paystack" },
-                  { value: "whatsapp", label: "Order via WhatsApp Concierge" },
+                  {
+                    value: "paystack",
+                    label: "Paystack Online Payment (Instant Activation)",
+                  },
                 ]}
               />
+              <p className="text-[11px] text-brand-taupe">
+                Recipient must be a registered Fashion Hubsession user. Gift cards never expire until their balance reaches ₦0.
+              </p>
             </div>
 
-            <div className="flex flex-wrap gap-3 pt-2">
+            <div className="pt-2">
               <Button
                 type="submit"
                 size="lg"
-                className="flex-1 gap-2"
-                disabled={purchaseGiftCard.isPending}
+                className="w-full gap-2"
+                disabled={purchaseGiftCard.isPending || tiers.length === 0 || !amount}
               >
                 <Gift className="h-4 w-4 text-brand-gold" />
-                {purchaseGiftCard.isPending ? "Processing..." : "Purchase Gift Card"}
-              </Button>
-              <Button
-                type="button"
-                size="lg"
-                variant="outline"
-                className="gap-2"
-                onClick={() =>
-                  addItem({
-                    id: `gift-card-${amount}`,
-                    productName: `FH Gift Card (${formatCurrency(amount)})`,
-                    subtitle: cardType === "digital" ? "E-Gift Card" : "Luxury Box",
-                    price: Number(amount),
-                    quantity: 1,
-                    image: CURATED_SHOWCASE_IMAGES[0] || "",
-                    isGiftCard: true,
-                  })
-                }
-              >
-                <ShoppingBag className="h-4 w-4" />
-                Add to Bag
+                {purchaseGiftCard.isPending
+                  ? "Redirecting to Paystack..."
+                  : "Purchase & Activate via Paystack"}
               </Button>
             </div>
           </form>

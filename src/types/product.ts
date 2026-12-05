@@ -1,12 +1,6 @@
 import type { MongoEntity } from "./common";
 
-export type ProductType =
-  | "bags"
-  | "shoes"
-  | "belts"
-  | "wallets"
-  | "purses"
-  | "accessories";
+export type ProductType = string;
 
 export type Subcategory = {
   _id?: string;
@@ -28,6 +22,8 @@ export type Product = MongoEntity & {
   sku: string;
   productType: ProductType;
   collectionName: string;
+  collectionRef?: string;
+  availabilityStatus?: "in_store" | "pre_order";
   material: string;
   description: string;
   careInstructions: string;

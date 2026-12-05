@@ -10,6 +10,7 @@ export const checkoutSchema = z.object({
   country: z.string().min(2, "Country is required"),
   additionalInfo: z.string().optional().default(""),
   discountCode: z.string().optional().default(""),
+  giftCardCode: z.string().optional().default(""),
   paymentMethod: z.enum(["paystack", "whatsapp"]),
 });
 export type CheckoutFormValues = z.infer<typeof checkoutSchema>;
@@ -23,7 +24,7 @@ export const giftCardSchema = z.object({
   senderEmail: z.string().email("Valid sender email is required"),
   message: z.string().max(300).optional().default(""),
   deliveryDate: z.string().optional().default(""),
-  paymentMethod: z.enum(["paystack", "whatsapp"]),
+  paymentMethod: z.enum(["paystack"]),
 });
 export type GiftCardFormValues = z.infer<typeof giftCardSchema>;
 

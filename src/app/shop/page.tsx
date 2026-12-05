@@ -3,16 +3,21 @@
 import React, { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { StorefrontLayout } from "@/layouts/StorefrontLayout";
+import { ShopPageSkeleton } from "@/components/Skeletons";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Input } from "@/components/ui/input";
 import { CustomSelect } from "@/components/ui/custom-select";
-import { useProducts } from "@/hooks";
+import { useProductFilterOptions, useProducts, useProductTypes } from "@/hooks";
 
 export default function ShopPage() {
   const [search, setSearch] = useState("");
   const [productType, setProductType] = useState("all");
   const [material, setMaterial] = useState("");
   const [sort, setSort] = useState("newest");
+  const { data: productTypes = [] } = useProductTypes();
+  const { data: filterOptions } = useProductFilterOptions(
+    productType !== "all" ? productType : undefined,
+  );
 
   const { data: products = [], isLoading } = useProducts({
     search: search || undefined,
@@ -53,13 +58,11 @@ export default function ShopPage() {
               value={productType}
               onValueChange={setProductType}
               options={[
-                { value: "all", label: "All Categories" },
-                { value: "bags", label: "Handcrafted Bags" },
-                { value: "shoes", label: "Shoes" },
-                { value: "belts", label: "Belts" },
-                { value: "wallets", label: "Wallets" },
-                { value: "purses", label: "Purses" },
-                { value: "accessories", label: "Accessories" },
+                { value: "all", label: "All Product Types" },
+                ...productTypes.map((pt) => ({
+                  value: pt.slug,
+                  label: pt.name,
+                })),
               ]}
             />
           </div>
@@ -70,9 +73,10 @@ export default function ShopPage() {
               onValueChange={setMaterial}
               options={[
                 { value: "", label: "All Materials" },
-                { value: "Aso-oke", label: "Aso-oke" },
-                { value: "Leather", label: "Leather" },
-                { value: "Velvet", label: "Velvet" },
+                ...(filterOptions?.materials ?? []).map((mat) => ({
+                  value: mat,
+                  label: mat,
+                })),
               ]}
             />
           </div>
@@ -92,11 +96,7 @@ export default function ShopPage() {
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="h-96 animate-pulse rounded-3xl bg-white/60" />
-            ))}
-          </div>
+          <ShopPageSkeleton />
         ) : filtered.length === 0 ? (
           <div className="rounded-3xl border border-brand-black/10 bg-white p-12 text-center">
             <h2 className="font-serif text-2xl font-bold">No matching pieces found</h2>

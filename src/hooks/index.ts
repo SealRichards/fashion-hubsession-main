@@ -212,6 +212,42 @@ export const usePurchaseGiftCard = () =>
     onSuccess: (res) => toast.success(res.message),
   });
 
+export const useGiftCardTiers = () =>
+  useQuery({
+    queryKey: ["fh-gift-card-tiers"],
+    queryFn: async () => (await storeRequests.getGiftCardTiers()).data,
+  });
+
+export const useMyGiftCards = () =>
+  useQuery({
+    queryKey: ["fh-my-gift-cards"],
+    queryFn: async () => (await storeRequests.getMyGiftCards()).data,
+  });
+
+export const useMyTransactions = () =>
+  useQuery({
+    queryKey: ["fh-my-transactions"],
+    queryFn: async () => (await storeRequests.getMyTransactions()).data,
+  });
+
+export const useCollections = () =>
+  useQuery({
+    queryKey: ["fh-collections"],
+    queryFn: async () => (await storeRequests.getCollections()).data,
+  });
+
+export const useProductTypes = () =>
+  useQuery({
+    queryKey: ["fh-product-types"],
+    queryFn: async () => (await storeRequests.getProductTypes()).data,
+  });
+
+export const useProductFilterOptions = (productType?: string) =>
+  useQuery({
+    queryKey: ["fh-product-filter-options", productType || "all"],
+    queryFn: async () => (await productRequests.getFilterOptions(productType)).data,
+  });
+
 export const useMyNotifications = () =>
   useQuery({
     queryKey: ["fh-notifications"],

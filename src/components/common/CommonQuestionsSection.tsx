@@ -38,7 +38,7 @@ const DEFAULT_CARDS: QuestionCard[] = [
     answer:
       "Yes. Lagos Express delivers in 1–2 business days, Nationwide Nigeria in 2–5 business days, and DHL/FedEx global shipping in 5–8 business days.",
     badge: "Lagos · NG · Global",
-    image: OCHAKA_IMAGES.products[2] ?? "",
+    image: OCHAKA_IMAGES.editorial.logistics,
   },
   {
     id: "q4",
@@ -109,7 +109,7 @@ export function CommonQuestionsSection() {
               <img
                 src={item.image}
                 alt={item.question}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover object-top"
               />
               <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-medium text-brand-black shadow-sm">
                 {item.badge}
@@ -146,7 +146,7 @@ export function CommonQuestionsSection() {
               <img
                 src={item.image}
                 alt={item.question}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover object-top"
               />
               <span
                 className={`absolute px-3 py-1 text-[11px] font-medium rounded-full ${

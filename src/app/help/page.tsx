@@ -33,17 +33,17 @@ export default function HelpPage() {
     {
       step: "Step 01",
       desc: "We confirm your order via email & WhatsApp and inspect every stitch in Lagos.",
-      thumb: OCHAKA_IMAGES.products[0],
+      thumb: OCHAKA_IMAGES.editorial.logistics,
     },
     {
       step: "Step 02",
       desc: "Lagos Express arrives in 1–2 business days; Nationwide Nigeria in 2–5 business days.",
-      thumb: OCHAKA_IMAGES.products[1],
+      thumb: OCHAKA_IMAGES.editorial.logistics,
     },
     {
       step: "Step 03",
       desc: "Global DHL / FedEx courier delivery reaches UK, US, Canada & Europe in 5–8 business days.",
-      thumb: OCHAKA_IMAGES.products[2],
+      thumb: OCHAKA_IMAGES.editorial.logistics,
     },
   ];
 
@@ -91,8 +91,8 @@ export default function HelpPage() {
           <h1 className="max-w-3xl font-serif text-4xl font-bold leading-[1.1] tracking-tight text-brand-black sm:text-5xl lg:text-6xl">
             <span className="inline-flex items-center align-middle mr-3">
               <img
-                src={OCHAKA_IMAGES.categories[0]}
-                alt="Shipping"
+                src={OCHAKA_IMAGES.editorial.logistics}
+                alt="Shipping & Logistics"
                 className="h-11 w-16 rounded-2xl object-cover shadow-sm sm:h-14 sm:w-20"
               />
             </span>
