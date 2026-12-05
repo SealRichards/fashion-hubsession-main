@@ -53,9 +53,10 @@ export const useLoginUser = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (payload: LoginPayload) => authRequests.login(payload),
-    onSuccess: (res) => {
+    onSuccess: async (res) => {
       if (res.data) setAuthToken(res.data);
-      qc.invalidateQueries({ queryKey: AUTH_KEY });
+      await qc.invalidateQueries({ queryKey: AUTH_KEY });
+      await qc.refetchQueries({ queryKey: AUTH_KEY });
       toast.success("Welcome back to Fashion Hubsession!");
     },
   });
@@ -212,11 +213,58 @@ export const usePurchaseGiftCard = () =>
     onSuccess: (res) => toast.success(res.message),
   });
 
+export const useGiftCardTiers = () =>
+  useQuery({
+    queryKey: ["fh-gift-card-tiers"],
+    queryFn: async () => (await storeRequests.getGiftCardTiers()).data,
+  });
+
+export const useMyGiftCards = () =>
+  useQuery({
+    queryKey: ["fh-my-gift-cards"],
+    queryFn: async () => (await storeRequests.getMyGiftCards()).data,
+  });
+
+export const useMyTransactions = () =>
+  useQuery({
+    queryKey: ["fh-my-transactions"],
+    queryFn: async () => (await storeRequests.getMyTransactions()).data,
+  });
+
+export const useCollections = () =>
+  useQuery({
+    queryKey: ["fh-collections"],
+    queryFn: async () => (await storeRequests.getCollections()).data,
+  });
+
+export const useProductTypes = () =>
+  useQuery({
+    queryKey: ["fh-product-types"],
+    queryFn: async () => (await storeRequests.getProductTypes()).data,
+  });
+
+export const useProductFilterOptions = (productType?: string) =>
+  useQuery({
+    queryKey: ["fh-product-filter-options", productType || "all"],
+    queryFn: async () => (await productRequests.getFilterOptions(productType)).data,
+  });
+
 export const useMyNotifications = () =>
   useQuery({
     queryKey: ["fh-notifications"],
     queryFn: async () => (await storeRequests.getMyNotifications()).data,
   });
+
+export const useMarkAllNotificationsRead = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => storeRequests.markAllNotificationsRead(),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["fh-notifications"] });
+      toast.success("All alerts marked as read");
+    },
+  });
+};
 
 // Editorial Blog
 export const useBlogs = (category?: string) =>

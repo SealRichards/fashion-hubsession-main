@@ -43,7 +43,58 @@ export type GiftCardPurchasePayload = {
   senderEmail: string;
   message?: string;
   deliveryDate?: string;
-  paymentMethod: "paystack" | "whatsapp";
+  paymentMethod: "paystack";
+  callbackUrl?: string;
+};
+
+export type GiftCardTier = MongoEntity & {
+  amount: number;
+  label: string;
+  isActive: boolean;
+};
+
+export type UserGiftCard = MongoEntity & {
+  code: string;
+  amount: number;
+  balance: number;
+  currency: string;
+  cardType: "digital" | "physical";
+  recipientName: string;
+  recipientEmail: string;
+  senderName: string;
+  senderEmail: string;
+  message: string;
+  deliveryDate: string;
+  status: "pending" | "active" | "redeemed" | "expired" | "cancelled";
+  paymentStatus: "pending" | "completed";
+  paystackReference?: string;
+};
+
+export type UserTransaction = {
+  _id: string;
+  kind: "order" | "gift_card";
+  reference: string;
+  description: string;
+  amount: number;
+  paidAmount: number;
+  giftCardAmount: number;
+  currency: string;
+  paymentMethod: string;
+  paymentStatus: string;
+  createdAt: string;
+};
+
+export type CollectionItem = MongoEntity & {
+  name: string;
+  slug: string;
+  description: string;
+  isActive: boolean;
+};
+
+export type ProductTypeItem = MongoEntity & {
+  name: string;
+  slug: string;
+  isActive: boolean;
 };
 
 export type GiftCardResponse = {
@@ -60,7 +111,6 @@ export type GiftCardResponse = {
     authorizationUrl?: string | null;
     status: string;
   } | null;
-  whatsappUrl: string;
 };
 
 export type NotificationItem = MongoEntity & {

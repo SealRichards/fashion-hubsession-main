@@ -3,12 +3,17 @@ import type {
   ApiDataResponse,
   ApiResponse,
   BlogPost,
+  CollectionItem,
   DeliveryFeeZone,
   FaqItem,
   GiftCardPurchasePayload,
   GiftCardResponse,
+  GiftCardTier,
   InquiryPayload,
   NotificationItem,
+  ProductTypeItem,
+  UserGiftCard,
+  UserTransaction,
 } from "@/types";
 
 export const storeRequests = {
@@ -52,6 +57,50 @@ export const storeRequests = {
       "/gift-cards/purchase",
       payload,
       "Failed to purchase gift card",
+    ),
+
+  getGiftCardTiers: () =>
+    apiClient.get<ApiDataResponse<GiftCardTier[]>>(
+      "/gift-cards/tiers",
+      "Failed to load gift card amounts",
+    ),
+
+  validateGiftCard: (code: string) =>
+    apiClient.post<ApiDataResponse<UserGiftCard>, { code: string }>(
+      "/gift-cards/validate",
+      { code },
+      "Gift card is invalid, inactive, or has zero balance",
+    ),
+
+  verifyGiftCardPayment: (reference: string) =>
+    apiClient.post<ApiDataResponse<UserGiftCard>, Record<string, never>>(
+      `/gift-cards/verify/${encodeURIComponent(reference)}`,
+      {},
+      "Failed to verify gift card payment",
+    ),
+
+  getMyGiftCards: () =>
+    apiClient.get<ApiDataResponse<UserGiftCard[]>>(
+      "/gift-cards/my-cards",
+      "Failed to load your gift cards",
+    ),
+
+  getMyTransactions: () =>
+    apiClient.get<ApiDataResponse<UserTransaction[]>>(
+      "/payment/my-transactions",
+      "Failed to load your transactions",
+    ),
+
+  getCollections: () =>
+    apiClient.get<ApiDataResponse<CollectionItem[]>>(
+      "/collections",
+      "Failed to load collections",
+    ),
+
+  getProductTypes: () =>
+    apiClient.get<ApiDataResponse<ProductTypeItem[]>>(
+      "/product-types",
+      "Failed to load product types",
     ),
 
   getMyNotifications: () =>

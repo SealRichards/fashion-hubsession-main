@@ -137,7 +137,7 @@ export default function HomePage() {
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.7, ease: "easeInOut" }}
-                className="absolute inset-0 h-full w-full object-cover"
+                className="absolute inset-0 h-full w-full object-cover object-top"
               />
             </AnimatePresence>
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15" />
@@ -152,7 +152,7 @@ export default function HomePage() {
                   <img
                     src={currentSpotlight.image}
                     alt={currentSpotlight.title}
-                    className="h-14 w-14 shrink-0 rounded-xl object-cover"
+                    className="h-14 w-14 shrink-0 rounded-xl object-cover object-top"
                   />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{currentSpotlight.title}</p>
@@ -224,7 +224,7 @@ export default function HomePage() {
                 <img
                   src={cat.img}
                   alt={cat.title}
-                  className="h-full w-full object-cover opacity-85 transition-transform duration-700 group-hover:scale-105"
+                  className="h-full w-full object-cover object-top opacity-85 transition-transform duration-700 group-hover:scale-105"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
                 <div className="absolute inset-x-0 bottom-0 p-6">

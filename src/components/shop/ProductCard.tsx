@@ -15,13 +15,17 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
     OCHAKA_IMAGES.products[index % OCHAKA_IMAGES.products.length] ??
     OCHAKA_IMAGES.products[0]!;
 
+  const isPreOrder = product.availabilityStatus === "pre_order";
+  const isOutOfStock = product.quantity <= 0;
+  const isLowStock = product.quantity > 0 && product.quantity < 5;
+
   return (
     <div className="group flex flex-col overflow-hidden rounded-3xl border border-brand-black/10 bg-white shadow-sm transition-all hover:shadow-md">
       <Link href={`/shop/${product._id}`} className="relative aspect-[4/5] overflow-hidden bg-brand-ivory">
         <img
           src={image}
           alt={product.productName}
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
         />
         {product.material && (
           <span className="absolute left-3.5 top-3.5 rounded-full bg-brand-black/85 px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-brand-gold">
@@ -43,12 +47,34 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
           </Link>
         </div>
 
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <span
+            className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+              isPreOrder
+                ? "bg-amber-100 text-amber-900"
+                : "bg-emerald-100 text-emerald-900"
+            }`}
+          >
+            {isPreOrder ? "Pre-Order Only" : "Available in Store"}
+          </span>
+          {isOutOfStock ? (
+            <span className="rounded-full bg-red-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-800">
+              Out of Stock
+            </span>
+          ) : isLowStock ? (
+            <span className="rounded-full bg-orange-100 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-orange-800">
+              Only {product.quantity} left
+            </span>
+          ) : null}
+        </div>
+
+        <div className="mt-3 flex items-center justify-between">
           <span className="text-base font-bold text-brand-black">
             {formatCurrency(product.price)}
           </span>
           <button
             type="button"
+            disabled={isOutOfStock && !isPreOrder}
             onClick={() =>
               addItem({
                 id: product._id,
@@ -61,10 +87,10 @@ export function ProductCard({ product, index = 0 }: { product: Product; index?: 
                 size: product.size?.[0],
               })
             }
-            className="inline-flex items-center gap-1.5 rounded-full bg-brand-black px-4 py-2 text-xs font-medium text-brand-ivory hover:bg-brand-black/85"
+            className="inline-flex items-center gap-1.5 rounded-full bg-brand-black px-4 py-2 text-xs font-medium text-brand-ivory hover:bg-brand-black/85 disabled:cursor-not-allowed disabled:opacity-45"
           >
             <ShoppingBag className="h-3.5 w-3.5 text-brand-gold" />
-            Add
+            {isOutOfStock && !isPreOrder ? "Sold Out" : isPreOrder ? "Pre-Order" : "Add"}
           </button>
         </div>
       </div>

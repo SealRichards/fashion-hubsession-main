@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { OCHAKA_IMAGES } from "@/constants/editorial";
-import { useFaqs } from "@/hooks";
 
 type QuestionCard = {
   id: string;
@@ -38,7 +37,7 @@ const DEFAULT_CARDS: QuestionCard[] = [
     answer:
       "Yes. Lagos Express delivers in 1–2 business days, Nationwide Nigeria in 2–5 business days, and DHL/FedEx global shipping in 5–8 business days.",
     badge: "Lagos · NG · Global",
-    image: OCHAKA_IMAGES.products[2] ?? "",
+    image: OCHAKA_IMAGES.editorial.logistics,
   },
   {
     id: "q4",
@@ -60,18 +59,7 @@ const DEFAULT_CARDS: QuestionCard[] = [
 ];
 
 export function CommonQuestionsSection() {
-  const { data: faqs = [] } = useFaqs();
-
-  const cards: QuestionCard[] = DEFAULT_CARDS.map((card, index) => {
-    const apiFaq = faqs[index];
-    if (!apiFaq) return card;
-    return {
-      ...card,
-      id: apiFaq._id,
-      question: apiFaq.question,
-      answer: apiFaq.answer,
-    };
-  });
+  const cards = DEFAULT_CARDS;
 
   const topRow = cards.slice(0, 3);
   const bottomRow = cards.slice(3, 5);
@@ -109,7 +97,7 @@ export function CommonQuestionsSection() {
               <img
                 src={item.image}
                 alt={item.question}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover object-top"
               />
               <span className="absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-[11px] font-medium text-brand-black shadow-sm">
                 {item.badge}
@@ -146,7 +134,7 @@ export function CommonQuestionsSection() {
               <img
                 src={item.image}
                 alt={item.question}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-cover object-top"
               />
               <span
                 className={`absolute px-3 py-1 text-[11px] font-medium rounded-full ${

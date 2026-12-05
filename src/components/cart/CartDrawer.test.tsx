@@ -1,8 +1,12 @@
 import React from "react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { CartDrawer } from "./CartDrawer";
 import { useCartStore } from "@/store/useCartStore";
+
+vi.mock("@/hooks", () => ({
+  useProducts: () => ({ data: [] }),
+}));
 
 describe("CartDrawer", () => {
   beforeEach(() => {

@@ -1,9 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight, Calendar, MapPin, MessageCircle } from "lucide-react";
 import { StorefrontLayout } from "@/layouts/StorefrontLayout";
 import { CommonQuestionsSection } from "@/components/common/CommonQuestionsSection";
@@ -15,6 +15,14 @@ export default function OurWorldDetailPage({
 }: {
   params: { slug: string };
 }) {
+  const bannerRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: bannerRef,
+    offset: ["start end", "end start"],
+  });
+  const bannerWidth = useTransform(scrollYProgress, [0, 0.35, 0.85, 1], ["100%", "100%", "84%", "84%"]);
+  const bannerRadius = useTransform(scrollYProgress, [0, 0.35, 0.85, 1], [0, 0, 28, 28]);
+
   const section = OUR_WORLD_SECTIONS.find((s) => s.slug === params.slug);
   if (!section) notFound();
 
@@ -68,17 +76,17 @@ export default function OurWorldDetailPage({
           </div>
         </div>
 
-        {/* Full-Width Hero Visual */}
+        {/* Full-Width Hero Visual (Full-bleed at top, contracts to framed box on scroll) */}
+      </section>
+      <section ref={bannerRef} className="w-full pb-8">
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mt-8 overflow-hidden rounded-[2rem] bg-brand-black shadow-2xl"
+          style={{ width: bannerWidth, borderRadius: bannerRadius }}
+          className="mx-auto overflow-hidden bg-brand-black shadow-2xl"
         >
           <img
             src={section.image}
             alt={section.title}
-            className="h-[52vh] w-full object-cover sm:h-[65vh]"
+            className="h-[52vh] w-full object-cover object-top sm:h-[68vh]"
           />
         </motion.div>
       </section>
@@ -106,7 +114,7 @@ export default function OurWorldDetailPage({
                 <img
                   src={card.image}
                   alt={card.title}
-                  className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+                  className="h-full w-full object-cover object-top transition-transform duration-700 hover:scale-105"
                 />
               </div>
               <h3 className="mt-6 px-4 font-serif text-xl font-bold leading-snug text-brand-black">
