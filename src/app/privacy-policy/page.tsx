@@ -14,7 +14,7 @@ export default function PrivacyPolicyPage() {
             Card and bank payment details are handled directly by Paystack and are never stored on Fashion Hubsession servers.
           </p>
           <p>
-            You may unsubscribe from VIP Circle newsletters at any time using the link in our emails or by contacting fashionhubsession@gmail.com.
+            You may unsubscribe from VIP Circle newsletters at any time using the link in our emails or by contacting hello@fashionhubsession.com.
           </p>
         </div>
       </div>
