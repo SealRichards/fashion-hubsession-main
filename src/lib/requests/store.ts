@@ -116,6 +116,18 @@ export const storeRequests = {
       "Failed to mark notifications read",
     ),
 
+  deleteNotification: (id: string) =>
+    apiClient.delete<ApiDataResponse<NotificationItem>>(
+      `/notifications/delete-notification/${id}`,
+      "Failed to delete alert",
+    ),
+
+  deleteAllNotifications: () =>
+    apiClient.delete<ApiDataResponse<unknown>>(
+      "/notifications/delete-all-notifications",
+      "Failed to clear alerts",
+    ),
+
   getBlogs: (category?: string) =>
     apiClient.get<ApiDataResponse<BlogPost[]>>(
       category && category !== "All"

@@ -20,6 +20,7 @@ import {
   MapPin,
   Package,
   Phone,
+  RotateCcw,
   ShieldCheck,
   ShoppingBag,
   Sparkles,
@@ -38,6 +39,8 @@ import { FileUploadField } from "@/components/ui/file-upload-field";
 import { OCHAKA_IMAGES } from "@/constants/editorial";
 import {
   useChangePassword,
+  useDeleteAllNotifications,
+  useDeleteNotification,
   useLoggedInUser,
   useLogoutUser,
   useMarkAllNotificationsRead,
@@ -50,6 +53,7 @@ import {
   useWishlist,
 } from "@/hooks";
 import { useCartStore } from "@/store/useCartStore";
+import { orderRequests } from "@/lib/requests";
 import { formatCurrency, formatDate, formatShortId } from "@/utils/formatters";
 import type { OrderStatus } from "@/types";
 
@@ -172,12 +176,16 @@ export default function AccountDashboardPage() {
   const { data: notifications = [] } = useMyNotifications();
   const toggleWishlist = useToggleWishlist();
   const markAllRead = useMarkAllNotificationsRead();
+  const deleteNotification = useDeleteNotification();
+  const deleteAllNotifications = useDeleteAllNotifications();
   const updateProfile = useUpdateProfile();
   const changePassword = useChangePassword();
   const logout = useLogoutUser();
   const { addItem } = useCartStore();
 
   const [tab, setTab] = useState<AccountTab>("overview");
+  const [txFilter, setTxFilter] = useState<"all" | "completed" | "failed" | "pending">("all");
+  const [retryingOrderId, setRetryingOrderId] = useState<string | null>(null);
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -686,7 +694,7 @@ export default function AccountDashboardPage() {
                     <TabSectionHeader
                       eyebrow="Billing & Receipts"
                       title={`Transactions (${transactions.length})`}
-                      description="Complete ledger of Paystack settlements, gift card redemptions, and e-gift card purchases."
+                      description="Complete ledger of Paystack settlements, failed attempts, gift card redemptions, and e-gift card purchases."
                     />
 
                     {transactions.length === 0 ? (
@@ -698,57 +706,129 @@ export default function AccountDashboardPage() {
                         ctaLabel="Browse Shop"
                       />
                     ) : (
-                      <div className="space-y-3">
-                        {transactions.map((tx) => (
-                          <div
-                            key={`${tx.kind}-${tx._id}`}
-                            className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-xs transition hover:border-white/20"
-                          >
-                            <div className="flex items-center gap-3.5">
-                              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-gold/25 bg-brand-gold/10 text-brand-gold">
-                                {tx.kind === "gift_card" ? (
-                                  <Gift className="h-4 w-4" />
-                                ) : (
-                                  <Package className="h-4 w-4" />
-                                )}
-                              </div>
-                              <div>
-                                <p className="text-sm font-semibold text-brand-ivory">
-                                  {tx.description}
-                                </p>
-                                <p className="mt-0.5 text-white/60">
-                                  {formatDate(tx.createdAt)} ·{" "}
-                                  {tx.paymentMethod.replace(/_/g, " ")} · Ref:{" "}
-                                  <span className="font-mono text-white/80">
-                                    {tx.reference}
-                                  </span>
-                                </p>
-                              </div>
-                            </div>
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap gap-2">
+                          {(
+                            [
+                              ["all", `All (${transactions.length})`],
+                              [
+                                "completed",
+                                `Successful (${transactions.filter((t) => t.paymentStatus === "completed").length})`,
+                              ],
+                              [
+                                "failed",
+                                `Failed (${transactions.filter((t) => t.paymentStatus === "failed").length})`,
+                              ],
+                              [
+                                "pending",
+                                `Pending (${transactions.filter((t) => t.paymentStatus === "pending").length})`,
+                              ],
+                            ] as const
+                          ).map(([key, label]) => (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={() => setTxFilter(key)}
+                              className={`rounded-full border px-3 py-1 text-[11px] font-medium transition ${
+                                txFilter === key
+                                  ? "border-brand-gold bg-brand-gold text-brand-black"
+                                  : "border-white/15 bg-white/5 text-white/75 hover:bg-white/10"
+                              }`}
+                            >
+                              {label}
+                            </button>
+                          ))}
+                        </div>
 
-                            <div className="flex items-center gap-4">
-                              <span
-                                className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${getPaymentStatusStyle(tx.paymentStatus)}`}
+                        {transactions
+                          .filter((tx) => txFilter === "all" || tx.paymentStatus === txFilter)
+                          .map((tx) => {
+                            const canRetry =
+                              tx.kind === "order" &&
+                              (tx.paymentStatus === "failed" ||
+                                tx.paymentStatus === "pending") &&
+                              tx.paymentMethod.includes("paystack");
+                            return (
+                              <div
+                                key={`${tx.kind}-${tx._id}`}
+                                className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-xs transition hover:border-white/20"
                               >
-                                {tx.paymentStatus}
-                              </span>
-                              <div className="text-right">
-                                <p className="font-serif text-base font-bold text-brand-gold">
-                                  {formatCurrency(
-                                    tx.amount + tx.giftCardAmount,
-                                    tx.currency,
-                                  )}
-                                </p>
-                                {tx.giftCardAmount > 0 ? (
-                                  <p className="text-[10px] text-white/55">
-                                    Includes {formatCurrency(tx.giftCardAmount, tx.currency)}{" "}
-                                    gift credit
-                                  </p>
-                                ) : null}
+                                <div className="flex items-center gap-3.5">
+                                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-brand-gold/25 bg-brand-gold/10 text-brand-gold">
+                                    {tx.kind === "gift_card" ? (
+                                      <Gift className="h-4 w-4" />
+                                    ) : (
+                                      <Package className="h-4 w-4" />
+                                    )}
+                                  </div>
+                                  <div>
+                                    <p className="text-sm font-semibold text-brand-ivory">
+                                      {tx.description}
+                                    </p>
+                                    <p className="mt-0.5 text-white/60">
+                                      {formatDate(tx.createdAt)} ·{" "}
+                                      {tx.paymentMethod.replace(/_/g, " ")} · Ref:{" "}
+                                      <span className="font-mono text-white/80">
+                                        {tx.reference}
+                                      </span>
+                                    </p>
+                                  </div>
+                                </div>
+
+                                <div className="flex flex-wrap items-center gap-3">
+                                  <span
+                                    className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${getPaymentStatusStyle(tx.paymentStatus)}`}
+                                  >
+                                    {tx.paymentStatus}
+                                  </span>
+                                  {canRetry ? (
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="gold"
+                                      disabled={retryingOrderId === tx._id}
+                                      onClick={async () => {
+                                        try {
+                                          setRetryingOrderId(tx._id);
+                                          const res = await orderRequests.initializePaystack({
+                                            orderId: tx._id,
+                                            callbackUrl: `${window.location.origin}/checkout/verify`,
+                                            forceNewReference: true,
+                                          });
+                                          if (res.data.authorizationUrl) {
+                                            window.location.href = res.data.authorizationUrl;
+                                          }
+                                        } catch {
+                                          toast.error("Unable to restart payment");
+                                        } finally {
+                                          setRetryingOrderId(null);
+                                        }
+                                      }}
+                                      className="h-7 gap-1 rounded-full px-3 text-[11px]"
+                                    >
+                                      <RotateCcw className="h-3 w-3" />
+                                      {retryingOrderId === tx._id ? "Redirecting..." : "Retry"}
+                                    </Button>
+                                  ) : null}
+                                  <div className="text-right">
+                                    <p className="font-serif text-base font-bold text-brand-gold">
+                                      {formatCurrency(
+                                        tx.amount + tx.giftCardAmount,
+                                        tx.currency,
+                                      )}
+                                    </p>
+                                    {tx.giftCardAmount > 0 ? (
+                                      <p className="text-[10px] text-white/55">
+                                        Includes{" "}
+                                        {formatCurrency(tx.giftCardAmount, tx.currency)} gift
+                                        credit
+                                      </p>
+                                    ) : null}
+                                  </div>
+                                </div>
                               </div>
-                            </div>
-                          </div>
-                        ))}
+                            );
+                          })}
                       </div>
                     )}
                   </motion.div>
@@ -1313,20 +1393,37 @@ export default function AccountDashboardPage() {
                           : "You are completely caught up on order milestones and studio updates."
                       }
                       action={
-                        unreadAlertsCount > 0 ? (
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ivory"
-                            disabled={markAllRead.isPending}
-                            onClick={() => markAllRead.mutate()}
-                            className="gap-1.5 rounded-full"
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            {markAllRead.isPending
-                              ? "Updating..."
-                              : "Mark All as Read"}
-                          </Button>
+                        notifications.length > 0 ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            {unreadAlertsCount > 0 ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ivory"
+                                disabled={markAllRead.isPending}
+                                onClick={() => markAllRead.mutate()}
+                                className="gap-1.5 rounded-full"
+                              >
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                {markAllRead.isPending
+                                  ? "Updating..."
+                                  : "Mark All as Read"}
+                              </Button>
+                            ) : null}
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              disabled={deleteAllNotifications.isPending}
+                              onClick={() => deleteAllNotifications.mutate()}
+                              className="gap-1.5 rounded-full border-white/20 bg-transparent text-white/80 hover:border-rose-400/50 hover:bg-rose-500/20 hover:text-rose-200"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              {deleteAllNotifications.isPending
+                                ? "Clearing..."
+                                : "Clear All"}
+                            </Button>
+                          </div>
                         ) : null
                       }
                     />
@@ -1342,7 +1439,7 @@ export default function AccountDashboardPage() {
                         {notifications.map((n) => (
                           <div
                             key={n._id}
-                            className={`flex flex-wrap items-start justify-between gap-4 rounded-2xl border p-4 text-xs transition ${
+                            className={`flex items-start justify-between gap-4 rounded-2xl border p-4 text-xs transition ${
                               n.read
                                 ? "border-white/10 bg-white/[0.03]"
                                 : "border-brand-gold/40 bg-brand-gold/[0.07]"
@@ -1373,6 +1470,17 @@ export default function AccountDashboardPage() {
                                 </p>
                               </div>
                             </div>
+
+                            <button
+                              type="button"
+                              disabled={deleteNotification.isPending}
+                              onClick={() => deleteNotification.mutate(n._id)}
+                              aria-label={`Delete alert ${n.title}`}
+                              title="Delete alert"
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/60 transition hover:border-rose-400/50 hover:bg-rose-500/20 hover:text-rose-200"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
                           </div>
                         ))}
                       </div>

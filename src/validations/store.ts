@@ -5,13 +5,13 @@ export const checkoutSchema = z.object({
   email: z.string().email("Valid email is required"),
   phone: z.string().min(7, "Phone / WhatsApp number is required"),
   address: z.string().min(5, "Delivery street address is required"),
-  city: z.string().min(2, "City is required"),
+  city: z.string().min(2, "Location / City is required"),
   state: z.string().min(2, "State / Region is required"),
   country: z.string().min(2, "Country is required"),
   additionalInfo: z.string().optional().default(""),
   discountCode: z.string().optional().default(""),
   giftCardCode: z.string().optional().default(""),
-  paymentMethod: z.enum(["paystack", "whatsapp"]),
+  paymentMethod: z.enum(["paystack", "whatsapp", "gift_card"]),
 });
 export type CheckoutFormValues = z.infer<typeof checkoutSchema>;
 

@@ -266,6 +266,28 @@ export const useMarkAllNotificationsRead = () => {
   });
 };
 
+export const useDeleteNotification = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => storeRequests.deleteNotification(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["fh-notifications"] });
+      toast.success("Alert deleted");
+    },
+  });
+};
+
+export const useDeleteAllNotifications = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => storeRequests.deleteAllNotifications(),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["fh-notifications"] });
+      toast.success("All alerts cleared");
+    },
+  });
+};
+
 // Editorial Blog
 export const useBlogs = (category?: string) =>
   useQuery({
