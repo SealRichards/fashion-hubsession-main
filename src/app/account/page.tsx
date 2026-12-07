@@ -36,6 +36,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { FileUploadField } from "@/components/ui/file-upload-field";
+import { InfoPopover } from "@/components/ui/info-popover";
 import { OCHAKA_IMAGES } from "@/constants/editorial";
 import {
   useChangePassword,
@@ -405,6 +406,7 @@ export default function AccountDashboardPage() {
                           label: "Total Orders",
                           value: String(orders.length),
                           hint: "View order history",
+                          info: "Total number of orders you have placed with Fashion Hubsession.",
                           icon: Package,
                           target: "orders" as AccountTab,
                         },
@@ -412,6 +414,7 @@ export default function AccountDashboardPage() {
                           label: "Gift Card Credit",
                           value: formatCurrency(activeGiftCardBalance),
                           hint: "Manage e-gift cards",
+                          info: "Total remaining redeemable balance across your active Fashion Hubsession e-gift cards.",
                           icon: Gift,
                           target: "gift_cards" as AccountTab,
                         },
@@ -419,6 +422,7 @@ export default function AccountDashboardPage() {
                           label: "Saved Wishlist",
                           value: String(wishlistProducts.length),
                           hint: "Curated pieces",
+                          info: "Number of handcrafted pieces currently saved in your wishlist.",
                           icon: Heart,
                           target: "wishlist" as AccountTab,
                         },
@@ -426,22 +430,37 @@ export default function AccountDashboardPage() {
                           label: "Unread Alerts",
                           value: String(unreadAlertsCount),
                           hint: "Studio updates",
+                          info: "Unread order, payment, and concierge alerts waiting for your review.",
                           icon: Bell,
                           target: "notifications" as AccountTab,
                         },
                       ].map((kpi) => {
                         const KpiIcon = kpi.icon;
                         return (
-                          <button
+                          <div
                             key={kpi.label}
-                            type="button"
+                            role="button"
+                            tabIndex={0}
                             onClick={() => setTab(kpi.target)}
-                            className="group flex flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-left transition-all hover:border-brand-gold/40 hover:bg-white/[0.08]"
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                setTab(kpi.target);
+                              }
+                            }}
+                            className="group flex cursor-pointer flex-col justify-between rounded-2xl border border-white/10 bg-white/[0.04] p-5 text-left transition-all hover:border-brand-gold/40 hover:bg-white/[0.08]"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-medium text-white/65">
-                                {kpi.label}
-                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-xs font-medium text-white/65">
+                                  {kpi.label}
+                                </span>
+                                <InfoPopover
+                                  title={kpi.label}
+                                  content={kpi.info}
+                                  align="left"
+                                />
+                              </div>
                               <span className="flex h-8 w-8 items-center justify-center rounded-full border border-brand-gold/25 bg-brand-gold/10 text-brand-gold transition-transform group-hover:scale-105">
                                 <KpiIcon className="h-3.5 w-3.5" />
                               </span>
@@ -453,7 +472,7 @@ export default function AccountDashboardPage() {
                               {kpi.hint}
                               <ArrowRight className="h-3 w-3" />
                             </span>
-                          </button>
+                          </div>
                         );
                       })}
                     </div>
@@ -462,9 +481,16 @@ export default function AccountDashboardPage() {
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                       <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 lg:col-span-7">
                         <div className="flex items-center justify-between">
-                          <h3 className="font-serif text-lg font-semibold">
-                            Recent Orders
-                          </h3>
+                          <div className="flex items-center gap-1.5">
+                            <h3 className="font-serif text-lg font-semibold">
+                              Recent Orders
+                            </h3>
+                            <InfoPopover
+                              title="Recent Orders"
+                              align="left"
+                              content="Your 3 most recent orders, showing total order value including any gift card credit applied."
+                            />
+                          </div>
                           <button
                             type="button"
                             onClick={() => setTab("orders")}
@@ -502,7 +528,11 @@ export default function AccountDashboardPage() {
                                   </p>
                                 </div>
                                 <span className="font-semibold text-brand-gold">
-                                  {formatCurrency(o.amount, o.currency)}
+                                  {formatCurrency(
+                                    Number(o.amount || 0) +
+                                      Number(o.giftCardAmount || 0),
+                                    o.currency,
+                                  )}
                                 </span>
                               </div>
                             ))}
@@ -512,9 +542,16 @@ export default function AccountDashboardPage() {
 
                       <div className="space-y-4 rounded-2xl border border-white/10 bg-white/[0.03] p-5 lg:col-span-5">
                         <div className="flex items-center justify-between">
-                          <h3 className="font-serif text-lg font-semibold">
-                            Client Delivery Details
-                          </h3>
+                          <div className="flex items-center gap-1.5">
+                            <h3 className="font-serif text-lg font-semibold">
+                              Client Delivery Details
+                            </h3>
+                            <InfoPopover
+                              title="Client Delivery Details"
+                              align="left"
+                              content="Default contact and shipping address used to prefill your checkout orders."
+                            />
+                          </div>
                           <button
                             type="button"
                             onClick={() => setTab("profile")}
@@ -619,7 +656,11 @@ export default function AccountDashboardPage() {
                                 <div className="flex items-center gap-3">
                                   <div className="text-right">
                                     <p className="font-serif text-lg font-bold text-brand-gold">
-                                      {formatCurrency(o.amount, o.currency)}
+                                      {formatCurrency(
+                                        Number(o.amount || 0) +
+                                          Number(o.giftCardAmount || 0),
+                                        o.currency,
+                                      )}
                                     </p>
                                     <p className="text-[10px] uppercase tracking-wider text-white/55">
                                       Payment: {o.paymentStatus}

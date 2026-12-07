@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CustomSelect } from "@/components/ui/custom-select";
+import { InfoPopover } from "@/components/ui/info-popover";
 import { useCartStore } from "@/store/useCartStore";
 import { useCreateOrder, useDeliveryZones, useLoggedInUser } from "@/hooks";
 import { storeRequests } from "@/lib/requests";
@@ -493,7 +494,13 @@ export default function CheckoutPage() {
 
             {/* Order Summary */}
             <div className="h-fit space-y-5 rounded-3xl bg-[#1A1816] p-6 text-brand-ivory sm:p-8 lg:col-span-5">
-              <h2 className="font-serif text-2xl font-bold">Order Summary</h2>
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif text-2xl font-bold">Order Summary</h2>
+                <InfoPopover
+                  title="Order Summary"
+                  content="Breakdown of item subtotal, promo discounts, regional shipping fee, and any gift card balance applied."
+                />
+              </div>
               <div className="space-y-3 border-b border-white/10 pb-4">
                 {items.map((item) => (
                   <div
