@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import type {
   ChangePasswordPayload,
   CreateOrderPayload,
+  DeliveryFeeZone,
   ForgotPasswordPayload,
   GiftCardPurchasePayload,
   InquiryPayload,
@@ -187,10 +188,44 @@ export const useFaqs = () =>
     queryFn: async () => (await storeRequests.getFaqs()).data,
   });
 
+function mergeDeliveryZones(zones: DeliveryFeeZone[] = []): DeliveryFeeZone[] {
+  const countryMap = new Map<string, DeliveryFeeZone>();
+
+  for (const zone of zones) {
+    const countryKey = (zone.country || "").trim().toLowerCase();
+    if (!countryKey) continue;
+
+    const existing = countryMap.get(countryKey);
+    const stateMap = new Map<string, DeliveryFeeZone["states"][number]>();
+
+    for (const st of [...(existing?.states || []), ...(zone.states || [])]) {
+      const stateKey = (st.state || "").trim().toLowerCase();
+      if (!stateKey) continue;
+      stateMap.set(stateKey, {
+        ...st,
+        state: stateKey,
+      });
+    }
+
+    if (!existing) {
+      countryMap.set(countryKey, {
+        ...zone,
+        country: countryKey,
+        states: Array.from(stateMap.values()),
+      });
+    } else {
+      existing.states = Array.from(stateMap.values());
+    }
+  }
+
+  return Array.from(countryMap.values());
+}
+
 export const useDeliveryZones = () =>
   useQuery({
     queryKey: ["fh-delivery-zones"],
-    queryFn: async () => (await storeRequests.getDeliveryZones()).data,
+    queryFn: async () =>
+      mergeDeliveryZones((await storeRequests.getDeliveryZones()).data),
   });
 
 export const useSubmitInquiry = () =>
