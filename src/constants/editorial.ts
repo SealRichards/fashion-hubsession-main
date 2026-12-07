@@ -56,7 +56,7 @@ export const BRAND_INFO = {
   whatsappDisplay: "08021175935",
   whatsappInternational: "2348021175935",
   instagram: "@fashionhubsessionbyomodunni",
-  email: "fashionhubsession@gmail.com",
+  email: "hello@fashionhubsession.com",
   heroHeadline: "Elevate Your Style. Define Your Elegance.",
   heroSubheadline:
     "Discover beautifully crafted Aso-oke, leather, and velvet pieces, stylish shoes, belts, wallets, purses, and premium fashion accessories designed to make every moment fashionable.",
@@ -106,11 +106,11 @@ export const OUR_WORLD_SECTIONS: OurWorldSection[] = [
     lead: "Celebrated across contemporary African fashion editorials for bridging heritage textiles with everyday luxury.",
     paragraphs: [
       "Fashion Hubsession by Omodunni Alawale has earned recognition among style editors, bridal stylists, and diaspora tastemakers seeking statement pieces with authentic Nigerian roots.",
-      "For editorial pulls, celebrity styling, or press kits, reach our studio directly at fashionhubsession@gmail.com or via Instagram @fashionhubsessionbyomodunni.",
+      "For editorial pulls, celebrity styling, or press kits, reach our studio directly at hello@fashionhubsession.com or via Instagram @fashionhubsessionbyomodunni.",
     ],
     highlights: [
       { label: "Instagram", value: "@fashionhubsessionbyomodunni" },
-      { label: "Press Desk", value: "fashionhubsession@gmail.com" },
+      { label: "Press Desk", value: "hello@fashionhubsession.com" },
       { label: "Signature", value: "Aso-Oke & Velvet" },
     ],
   },

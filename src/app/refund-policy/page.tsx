@@ -14,7 +14,7 @@ export default function RefundPolicyPage() {
             Custom or bespoke Aso-oke orders and Gift Cards are non-refundable unless an item arrives damaged in transit.
           </p>
           <p>
-            To initiate an exchange, contact us at fashionhubsession@gmail.com or WhatsApp 08021175935 with your Order ID.
+            To initiate an exchange, contact us at hello@fashionhubsession.com or WhatsApp 08021175935 with your Order ID.
           </p>
         </div>
       </div>
