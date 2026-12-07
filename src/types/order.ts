@@ -93,7 +93,7 @@ export type CreateOrderPayload = {
   additionalInfo?: string;
   discountCode?: string;
   giftCardCode?: string;
-  paymentMethod: "paystack" | "whatsapp";
+  paymentMethod: "paystack" | "whatsapp" | "gift_card";
   orderChannel: "online" | "whatsapp";
   callbackUrl?: string;
 };

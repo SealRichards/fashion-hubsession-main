@@ -43,5 +43,19 @@ export const apiClient = {
       throw err;
     }
   },
+
+  async delete<T>(
+    url: string,
+    defaultErrorMessage: string,
+    config?: AnyObject,
+  ): Promise<T> {
+    try {
+      const { data } = await axiosInstance.delete<T>(url, config);
+      return data;
+    } catch (err) {
+      handleApiError(err, defaultErrorMessage);
+      throw err;
+    }
+  },
 };
 
